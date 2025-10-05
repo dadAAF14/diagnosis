@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Pakar Diagnosis Pemahaman Awal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      color: #222;
+    }
+    .container {
+      width: 60%;
+      margin: 50px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    h1 {
+      text-align: center;
+      color: #900;
+    }
+    .question {
+      display: none;
+      flex-direction: column;
+      gap: 15px;
+    }
+    label {
+      font-weight: bold;
+    }
+    select {
+      padding: 5px;
+      border-radius: 5px;
+      border: 1px solid #bbb;
+      width: 50%;
+    }
+    button {
+      background: #900;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #b00;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #ffecec;
+    }
+    .score {
+      font-size: 1.1em;
+      font-weight: bold;
+      color: #006600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Diagnosis Pemahaman Awal Mahasiswa</h1>
+
+    <!-- Pertanyaan 1 -->
+    <div class="question" id="q1">
+      <label>1. Apakah Anda tahu apa itu sistem pakar?</label>
+      <select id="pengertian">
+        <option value="">Pilih Jawaban</option>
+        <option value="ya">Ya</option>
+        <option value="tidak">Tidak</option>
+      </select>
+      <button onclick="nextQuestion(1)">Lanjut</button>
+    </div>
+
+    <!-- Pertanyaan 2 -->
+    <div class="question" id="q2">
+      <label>2. Apakah Anda tahu komponen utama sistem pakar?</label>
+      <select id="komponen">
+        <option value="">Pilih Jawaban</option>
+        <option value="ya">Ya</option>
+        <option value="tidak">Tidak</option>
+      </select>
+      <button onclick="nextQuestion(2)">Lanjut</button>
+    </div>
+
+    <!-- Pertanyaan 3 -->
+    <div class="question" id="q3">
+      <label>3. Apakah Anda tahu bagaimana sistem pakar bekerja (inferensi)?</label>
+      <select id="mekanisme">
+        <option value="">Pilih Jawaban</option>
+        <option value="ya">Ya</option>
+        <option value="tidak">Tidak</option>
+      </select>
+      <button onclick="nextQuestion(3)">Lanjut</button>
+    </div>
+
+    <!-- Pertanyaan 4 -->
+    <div class="question" id="q4">
+      <label>4. Apakah Anda bisa menyebutkan contoh penerapan sistem pakar?</label>
+      <select id="aplikasi">
+        <option value="">Pilih Jawaban</option>
+        <option value="ya">Ya</option>
+        <option value="tidak">Tidak</option>
+      </select>
+      <button onclick="showResult()">Lihat Hasil Diagnosis</button>
+    </div>
+
+    <!-- Hasil -->
+    <div id="result" class="result" style="display: none">
+      <h3>Hasil Diagnosis:</h3>
+      <p id="diagnosis"></p>
+      <p id="explanation"></p>
+      <p class="score" id="score"></p>
+      <button onclick="restart()">Ulangi</button>
+    </div>
+  </div>
+
+  <script>
+    // Tampilkan pertanyaan pertama saat halaman dimuat
+    document.getElementById("q1").style.display = "flex";
+
+    function nextQuestion(num) {
+      const current = document.getElementById("q" + num);
+      const select = current.querySelector("select");
+      if (select.value === "") {
+        alert("Silakan pilih jawaban terlebih dahulu!");
+        return;
+      }
+      current.style.display = "none";
+      document.getElementById("q" + (num + 1)).style.display = "flex";
+    }
+
+    function showResult() {
+      const pengertian = document.getElementById("pengertian").value;
+      const komponen = document.getElementById("komponen").value;
+      const mekanisme = document.getElementById("mekanisme").value;
+      const aplikasi = document.getElementById("aplikasi").value;
+
+      if (aplikasi === "") {
+        alert("Silakan pilih jawaban terlebih dahulu!");
+        return;
+      }
+
+      // Hitung skor
+      let totalYa = 0;
+      if (pengertian === "ya") totalYa++;
+      if (komponen === "ya") totalYa++;
+      if (mekanisme === "ya") totalYa++;
+      if (aplikasi === "ya") totalYa++;
+      const score = (totalYa / 4) * 100;
+
+      let diagnosis = "";
+      let explanation = "";
+
+      // Forward chaining logic
+      if (pengertian === "tidak") {
+        diagnosis = "Kesulitan pada pengertian dasar sistem pakar.";
+        explanation = "Anda belum memahami definisi dasar sistem pakar.";
+      } else if (pengertian === "ya" && komponen === "tidak") {
+        diagnosis = "Kesulitan pada struktur atau komponen sistem pakar.";
+        explanation =
+          "Anda mengetahui pengertian sistem pakar, namun belum memahami komponennya seperti knowledge base dan inference engine.";
+      } else if (
+        pengertian === "ya" &&
+        komponen === "ya" &&
+        mekanisme === "tidak"
+      ) {
+        diagnosis = "Kesulitan pada mekanisme kerja atau inferensi sistem pakar.";
+        explanation =
+          "Anda memahami konsep dan komponen, tetapi belum memahami bagaimana sistem menarik kesimpulan melalui proses inferensi.";
+      } else if (
+        pengertian === "ya" &&
+        komponen === "ya" &&
+        mekanisme === "ya" &&
+        aplikasi === "tidak"
+      ) {
+        diagnosis =
+          "Kesulitan pada penerapan konsep sistem pakar di dunia nyata.";
+        explanation =
+          "Anda memahami teori, namun belum dapat mengaitkan dengan aplikasi nyata seperti diagnosa penyakit atau sistem rekomendasi.";
+      } else {
+        diagnosis =
+          "Pemahaman Anda terhadap konsep dan mekanisme sistem pakar sudah baik.";
+        explanation =
+          "Anda mampu memahami konsep, komponen, mekanisme kerja, dan penerapannya.";
+      }
+
+      // Tampilkan hasil
+      document.getElementById("q4").style.display = "none";
+      document.getElementById("result").style.display = "block";
+      document.getElementById("diagnosis").innerText = diagnosis;
+      document.getElementById("explanation").innerText = explanation;
+      document.getElementById("score").innerText =
+        "Skor Pemahaman Anda: " + Math.round(score) + "%";
+    }
+
+    function restart() {
+      document.getElementById("result").style.display = "none";
+      document.getElementById("q1").style.display = "flex";
+      const selects = document.querySelectorAll("select");
+      selects.forEach((s) => (s.value = ""));
+    }
+  </script>
+</body>
+</html>
